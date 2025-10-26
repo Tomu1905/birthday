@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chúc mừng sinh nhật ❤</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1: linear-gradient(135deg,#FFDEE9 0%,#B5FFFC 100%);
+  --accent:#ff5c8a;
+  --card:rgba(255,255,255,0.9);
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;margin:0;
+  font-family:Montserrat,system-ui,Arial,sans-serif;
+  background:var(--bg1);
+}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px}
+.card{
+  width:100%;max-width:980px;
+  background:var(--card);
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.12);
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 420px
+}
+@media(max-width:880px){.card{grid-template-columns:1fr}.right{order:-1}}
+
+.left{padding:40px;position:relative;}
+.logo{font-family:Pacifico;font-size:28px;color:var(--accent)}
+.title{font-size:36px;margin:12px 0 6px}
+.subtitle{color:#666;margin-bottom:18px}
+.message{
+  background:rgba(255,255,255,0.6);
+  padding:18px;border-radius:12px;
+  line-height:1.5;
+  opacity:0;transform:translateY(20px);
+  transition:all 1.2s ease;
+}
+.message.show{opacity:1;transform:translateY(0)}
+
+.cakeArea{text-align:center;margin-top:30px;position:relative}
+.cake{
+  position:relative;
+  width:180px;height:90px;
+  margin:auto;
+  background:#ffb6c1;
+  border-radius:10px 10px 5px 5px;
+  box-shadow:0 5px 0 #e38da1;
+}
+.cake::before{
+  content:"";
+  position:absolute;
+  top:-22px;left:25px;right:25px;
+  height:22px;
+  background:#fff;
+  border-radius:10px 10px 0 0;
+}
+
+/* nến */
+.candle{
+  position:absolute;
+  width:10px;height:28px;
+  background:#ffeaa7;
+  top:-28px;
+  border-radius:3px;
+}
+.candle:nth-child(1){left:25px}
+.candle:nth-child(2){left:55px}
+.candle:nth-child(3){left:85px}
+.candle:nth-child(4){left:115px}
+.candle:nth-child(5){left:145px}
+
+.flame{
+  position:absolute;
+  top:-14px;left:50%;
+  width:10px;height:14px;
+  background:radial-gradient(circle at 50% 40%, #ffec85, #ff9f43 60%, transparent 70%);
+  border-radius:50%;
+  transform:translateX(-50%);
+  animation:flicker 0.2s infinite alternate;
+}
+@keyframes flicker{
+  0%,100%{transform:translateX(-50%) scaleY(1);}
+  50%{transform:translateX(-50%) scaleY(0.8);}
+}
+
+.smoke{
+  position:absolute;
+  width:8px;height:8px;
+  background:rgba(200,200,200,0.5);
+  border-radius:50%;
+  animation:smokeRise 2.4s ease-out forwards;
+}
+@keyframes smokeRise{
+  0%{opacity:0.9;transform:translateY(0) scale(1) rotate(0deg);}
+  50%{opacity:0.6;transform:translateY(-30px) scale(1.3) rotate(15deg);}
+  100%{opacity:0;transform:translateY(-70px) scale(1.7) rotate(-20deg);}
+}
+
+.btnArea{margin-top:20px}
+.btn{
+  padding:10px 18px;
+  border:none;border-radius:10px;
+  background:var(--accent);
+  color:#fff;font-weight:600;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(255,92,138,0.3);
+  transition:background 0.3s;
+}
+.btn:hover{background:#ff3e70}
+
+.right{
+  background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));
+  padding:28px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:14px
+}
+.photo{width:240px;height:280px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.15)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.name{font-family:Pacifico;font-size:28px;color:#333}
+footer{text-align:center;margin-top:10px;color:#777;font-size:12px}
+
+/* confetti */
+canvas{
+  position:fixed;
+  top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+  <div class="card">
+    <div class="left">
+      <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+      <div class="logo">🎈 Happy Birthday</div>
+      <h1 class="title">Chúc mừng sinh nhật <span id="crushNameDisplay">Hồng Anh</span>!</h1>
+      <br><br>
+
+      <div class="cakeArea">
+        <div class="cake" id="cake">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="btnArea">
+          <button class="btn" id="blowBtn">🎂 Thổi nến</button>
+        </div>
+      </div>
+
+      <div class="message" id="messageBox">
+        <p>Chúc <strong id="crushNameInline">Hồng Anh</strong> của tui có một ngày sinh nhật thật trọn vẹn, đầy ắp tiếng cười và niềm vui.</p>
+        <p>Tuổi mới thêm lớn, thêm xinhgai, thêm dethwn và...thêm cả T nữa nheeee😆.Mong mọi ước mơ của Anh đều trở thành hiện thực và mỗi ngày đều ngập tràn hạnh phúc. 😊🌷💖</p>
+        <p style="margin-top:8px;">Từ: <strong id="fromNameDisplay">T</strong> 💌</p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="photo"><img id="photo" src="photo.jpeg" alt="photo"></div>
+      <div class="name" id="crushNameCard">HA</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CRUSH_NAME = "Hồng Anh";
+const FROM_NAME = "T";
+document.getElementById('crushNameDisplay').textContent = CRUSH_NAME;
+document.getElementById('crushNameInline').textContent = CRUSH_NAME;
+document.getElementById('crushNameCard').textContent = CRUSH_NAME;
+document.getElementById('fromNameDisplay').textContent = FROM_NAME;
+
+const blowBtn = document.getElementById('blowBtn');
+const cake = document.getElementById('cake');
+const messageBox = document.getElementById('messageBox');
+const bgMusic = document.getElementById('bgMusic');
+
+blowBtn.addEventListener('click', ()=>{
+  // bật nhạc
+  bgMusic.volume = 0;
+  bgMusic.play().then(()=>{
+    let v = 0;
+    const fade = setInterval(()=>{
+      v += 0.1;
+      bgMusic.volume = v;
+      if(v >= 0.8) clearInterval(fade);
+    },200);
+  }).catch(()=>console.log('User interaction needed.'));
+
+  // tắt lửa + khói
+  const flames = cake.querySelectorAll('.flame');
+  flames.forEach(f=>{
+    const smoke = document.createElement('div');
+    smoke.className='smoke';
+    smoke.style.left = f.parentElement.offsetLeft + 4 + 'px';
+    smoke.style.top = (f.offsetTop - 2) + 'px';
+    cake.appendChild(smoke);
+    f.remove();
+    setTimeout(()=>smoke.remove(),2400);
+  });
+
+  // hiện lời chúc
+  setTimeout(()=>{ messageBox.classList.add('show'); }, 1200);
+
+  // bắn confetti
+  spawnConfetti();
+});
+
+/* === CONFETTI === */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', ()=>{W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;});
+
+class Confetti{
+  constructor(){
+    this.x = Math.random()*W;
+    this.y = Math.random()*-H;
+    this.size = 6+Math.random()*6;
+    this.color = `hsl(${Math.random()*360},70%,60%)`;
+    this.speed = 2+Math.random()*3;
+    this.spin = (Math.random()-0.5)*0.3;
+    this.rotation = Math.random()*Math.PI*2;
+  }
+  update(){
+    this.y += this.speed;
+    this.rotation += this.spin;
+    if(this.y>H) this.y=-10;
+  }
+  draw(){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.rotation);
+    ctx.fillStyle=this.color;
+    ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size);
+    ctx.restore();
+  }
+}
+let confs=[];
+function spawnConfetti(){
+  confs=[];
+  for(let i=0;i<150;i++) confs.push(new Confetti());
+}
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  confs.forEach(c=>{c.update();c.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
